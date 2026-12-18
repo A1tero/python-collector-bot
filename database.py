@@ -60,7 +60,7 @@ def edit_film(field, value, film_id):
     cursor.execute(f"""
         UPDATE films
         SET {field} = ?
-        WHERE film_id = ?
+        WHERE id = ?
     """, (value, film_id))
 
     con.commit()

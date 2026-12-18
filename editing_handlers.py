@@ -30,7 +30,7 @@ async def start_edit(update, context):
     msg_films += "\nНапиши номер фильма, который хочешь изменить"
     msg_films += "\n\nДля отмены напиши /cancel_edit"
 
-    update.message.reply_text(msg_films)
+    await update.message.reply_text(msg_films)
 
     return WAITING_FILM_NUMBER
 
@@ -40,19 +40,19 @@ async def receive_film_number(update, context):
     films = database.get_films(update.effective_user.id)
 
     if not film_number.isdigit():
-        update.message.reply_text("Введи число")
+        await update.message.reply_text("Введи число")
         return WAITING_FILM_NUMBER
 
     film_number = int(film_number)
 
     if film_number > len(films) or film_number <= 0:
-        update.message.reply_text("Фильм с таким номером не существует")
+        await update.message.reply_text("Фильм с таким номером не существует")
         return WAITING_FILM_NUMBER
 
     context.user_data["editing_film"]["film_number"] = film_number
     context.user_data["editing_film"]["film_id"] = films[film_number - 1][0]
 
-    update.message.reply_text(f"Теперь введи, что у фильма хочешь поменять ({", ".join(fields)})")
+    await update.message.reply_text(f"Теперь введи, что у фильма хочешь поменять ({", ".join(fields)})")
 
     return WAITING_EDIT_FIELD
 
@@ -61,11 +61,11 @@ async def receive_edit_field(update, context):
     field = update.message.text.strip().lower()
 
     if field not in fields:
-        update.message.reply_text(f"Есть только {", ".join(fields)}, попробуй снова")
+        await update.message.reply_text(f"Есть только {", ".join(fields)}, попробуй снова")
 
-        return WAITING_EDIT_TITLE
+        return WAITING_EDIT_FIELD
 
-    update.message.reply_text(f"Введи на что ты хочешь изменить {field}")
+    await update.message.reply_text(f"Введи на что ты хочешь изменить {field}")
 
     return fields[field]
 
@@ -93,6 +93,10 @@ async def edit_category(update, context):
 
     database.edit_film("category", new_category, film_id)
 
+    if new_category == "просмотрено":
+        await update.message.reply_text("Ну раз уж просмотрено, значит и оценку можно дать")
+        return WAITING_EDIT_SCORE
+
     await update.message.reply_text("Категория успешно изменена")
 
     context.user_data.pop("editing_film")
@@ -115,7 +119,7 @@ async def edit_score(update, context):
 
     database.edit_film("score", new_score, film_id)
 
-    update.message.reply_text("Оценка успешно изменена")
+    await update.message.reply_text("Оценка успешно изменена")
 
     context.user_data.pop("editing_film")
 
