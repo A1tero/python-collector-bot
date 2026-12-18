@@ -1,5 +1,5 @@
 .venv/
+.env
+films.db
 __pycache__/
 *.pyc
-.env
-.idea/
