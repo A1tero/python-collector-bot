@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from general_handlers import *
 from adding_handlers import *
 from editing_handlers import *
+from deleting_handlers import *
 from database import database_init
 
 load_dotenv()
@@ -40,6 +41,12 @@ def main():
                   WAITING_EDIT_SCORE: [MessageHandler(filters.TEXT & ~filters.COMMAND, edit_score)]
                   },
         fallbacks = [CommandHandler("cancel_edit", cancel_edit)]
+    ))
+    bot.add_handler(ConversationHandler(
+        entry_points=[CommandHandler("delete", start_delete)],
+        states = {WAITING_DELETE_FILM: [MessageHandler(filters.TEXT & ~filters.COMMAND, select_film)]
+                  },
+        fallbacks = [CommandHandler("cancel_delete", cancel_delete)]
     ))
 
     bot.run_polling()

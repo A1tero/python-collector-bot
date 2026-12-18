@@ -13,7 +13,8 @@ async def bot_help(update, context):    # /help
     await update.message.reply_text("Комманды доступные в боте: \n\n"
                                     "• /add - добавить фильм\n"
                                     "• /films - твоя коллекция фильмов\n"
-                                    "• /edit - изменить фильм")
+                                    "• /edit - изменить фильм\n"
+                                    "• /delete - удалить фильм")
 
 
 async def show_films(update, context):
@@ -24,9 +25,7 @@ async def show_films(update, context):
         return
 
     text = ""
-    for row in enumerate(films):
-        k = row[0]
-        film = row[1]
+    for k, film in enumerate(films):
         title, category, score = film[2], film[3], ("" if film[4] is None else film[4])
         text += f"{k + 1}. {title} {category} {score}\n"
 
