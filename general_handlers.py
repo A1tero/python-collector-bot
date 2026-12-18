@@ -31,3 +31,6 @@ async def show_films(update, context):
         text += f"{k + 1}. {title} {category} {score}\n"
 
     await update.message.reply_text(text)
+
+
+

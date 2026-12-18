@@ -67,7 +67,7 @@ async def receive_score(update, context):
     else:
         await update.message.reply_text("Это че, заново введи")
         return WAITING_NEW_SCORE
-
+    score = float(score)
     if score > 10:
         await update.message.reply_text("Ну тоже давай не загибай, введи поменьше")
         return WAITING_NEW_SCORE

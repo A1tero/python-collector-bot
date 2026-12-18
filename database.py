@@ -65,3 +65,14 @@ def edit_film(field, value, film_id):
 
     con.commit()
     con.close()
+
+
+def delete_film(film_id):
+    con = sqlite3.connect("films.db")
+    cursor = con.cursor()
+
+    cursor.execute("DELETE FROM films WHERE id = ?", (film_id,))
+
+    con.commit()
+    con.close()
+
