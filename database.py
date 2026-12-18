@@ -36,10 +36,11 @@ def add_film(user_id, film):
 def get_films(user_id):
     con = sqlite3.connect("films.db")
     cursor = con.cursor()
+    films = []
 
     try:
         cursor.execute("""
-            SELECT title, category, score FROM films WHERE user_id = ?
+            SELECT * FROM films WHERE user_id = ?
             """, (user_id,))
 
         films = cursor.fetchall()
@@ -47,4 +48,20 @@ def get_films(user_id):
     finally:
         con.close()
 
+    if not films:
+        return None
     return films
+
+
+def edit_film(field, value, film_id):
+    con = sqlite3.connect("films.db")
+    cursor = con.cursor()
+
+    cursor.execute(f"""
+        UPDATE films
+        SET {field} = ?
+        WHERE film_id = ?
+    """, (value, film_id))
+
+    con.commit()
+    con.close()

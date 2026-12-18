@@ -1,7 +1,9 @@
 import os
-from telegram.ext import Application, CommandHandler, MessageHandler, filters, ConversationHandler
+from telegram.ext import Application, CommandHandler, MessageHandler, filters
 from dotenv import load_dotenv
-from handlers import *
+from general_handlers import *
+from adding_handlers import *
+from editing_handlers import *
 from database import database_init
 
 load_dotenv()
@@ -19,14 +21,25 @@ def main():
 
     bot.add_handler(CommandHandler('start', start))
     bot.add_handler(CommandHandler('help', bot_help))
-    bot.add_handler(CommandHandler('my_films', list_films))
+    bot.add_handler(CommandHandler('films', show_films))
 
     bot.add_handler(ConversationHandler(
         entry_points = [CommandHandler("add", start_add)],
-        states = {WAITING_FOR_TITLE: [MessageHandler(filters.TEXT & ~filters.COMMAND, receive_title)],
-                  WAITING_FOR_CATEGORY: [MessageHandler(filters.TEXT & ~filters.COMMAND, receive_category)],
-                  WAITING_FOR_SCORE: [MessageHandler(filters.TEXT & ~filters.COMMAND, receive_score)]},
+        states = {WAITING_NEW_TITLE: [MessageHandler(filters.TEXT & ~filters.COMMAND, receive_title)],
+                  WAITING_NEW_CATEGORY: [MessageHandler(filters.TEXT & ~filters.COMMAND, receive_category)],
+                  WAITING_NEW_SCORE: [MessageHandler(filters.TEXT & ~filters.COMMAND, receive_score)]
+                  },
         fallbacks = [CommandHandler("cancel_add", cancel_add)]
+    ))
+    bot.add_handler(ConversationHandler(
+        entry_points=[CommandHandler("edit", start_edit)],
+        states = {WAITING_FILM_NUMBER: [MessageHandler(filters.TEXT & ~filters.COMMAND, receive_film_number)],
+                  WAITING_EDIT_FIELD: [MessageHandler(filters.TEXT & ~filters.COMMAND, receive_edit_field)],
+                  WAITING_EDIT_TITLE: [MessageHandler(filters.TEXT & ~filters.COMMAND, edit_title)],
+                  WAITING_EDIT_CATEGORY: [MessageHandler(filters.TEXT & ~filters.COMMAND, edit_category)],
+                  WAITING_EDIT_SCORE: [MessageHandler(filters.TEXT & ~filters.COMMAND, edit_score)]
+                  },
+        fallbacks = [CommandHandler("cancel_edit", cancel_edit)]
     ))
 
     bot.run_polling()
